@@ -108,9 +108,9 @@ pub mod context;
 pub mod handlers;
 
 /// Re-export of commonly used attachment types.
-pub use attachment::{Expectation, Field, Index, KeyValue, SimpleType, Type};
+pub use attachment::{Dbg, Expectation, Field, Index, KeyValue, SimpleType, Type};
 
-use attachment::{Dbg, Debug, Display};
+use attachment::{Debug, Display};
 /// Re-export of all error context types.
 pub use context::*;
 
@@ -853,7 +853,7 @@ mod test {
             if option_env!("PRINTERR").is_some() {
                 crate::install_hooks();
                 #[cfg(feature = "std")]
-                println!("\n{:?}", result.unwrap_err());
+                println!("\n{}", result.unwrap_err());
             }
         };
         ($result:expr, $($arg:tt)+) => {
@@ -862,7 +862,7 @@ mod test {
             if option_env!("PRINTERR").is_some() {
                 crate::install_hooks();
                 #[cfg(feature = "std")]
-                println!("\n{:?}", result.unwrap_err());
+                println!("\n{}", result.unwrap_err());
             }
         };
     }

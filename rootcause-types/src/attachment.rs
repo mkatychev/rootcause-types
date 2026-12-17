@@ -80,7 +80,7 @@ impl<K: Display, V: Debug> KeyValue<K, Dbg<V>> {
 /// ## Type-based key-value pairs
 ///
 /// ```
-/// use rootcause_types::{kv, KeyValue, attachment::Type};
+/// use rootcause_types::{kv, KeyValue, Type};
 ///
 /// let number = 42;
 /// let kv_pair = kv!(ty: number);
@@ -90,13 +90,13 @@ impl<K: Display, V: Debug> KeyValue<K, Dbg<V>> {
 /// ## Field/variable extraction
 ///
 /// ```
-/// use rootcause_types::{kv, KeyValue};
+/// use rootcause_types::{kv, KeyValue, Dbg};
 ///
 /// let username = "alice";
 /// let kv_var = kv!(username);
 /// assert_eq!(kv_var, KeyValue("username", "alice"));
 ///
-/// #[derive(Clone)]
+/// #[derive(Clone, Debug)]
 /// struct User { name: String }
 /// let user = User { name: "bob".to_string() };
 ///
@@ -116,6 +116,10 @@ impl<K: Display, V: Debug> KeyValue<K, Dbg<V>> {
 /// }
 /// let kv_field = kv!(user.%name());
 /// assert_eq!(format!("{kv_field}"), "name: bob");
+///
+/// // wrapped expressions work as well
+/// let kv_field = kv!(Dbg(user));
+/// assert_eq!(format!("{kv_field}"), "user: User { name: \"bob\" }");
 /// ```
 #[macro_export]
 macro_rules! kv {
@@ -124,6 +128,14 @@ macro_rules! kv {
     };
     (type: $value: expr) => {
         $crate::KeyValue($crate::Type::any_val(&$value), $value)
+    };
+    // Generic tuple-struct / function / associated-function wrappers. The path is
+    // parsed segment-by-segment because `path` fragments cannot be followed by `(`.
+    ($first:ident $(:: $rest:ident)* ($($body:tt)+)) => {
+        {
+            let (__key, __value) = $crate::__field!($($body)+);
+            $crate::KeyValue(__key, $first $(:: $rest)* (__value))
+        }
     };
     ($($body:tt)+) => {
         {
@@ -511,6 +523,48 @@ mod test {
         let key_value = kv!(foo.to_owned());
 
         assert_eq!(key_value, KeyValue("foo", String::from(foo)));
+    }
+
+    #[test]
+    fn kv_macro_dbg_wrapper() {
+        let foo = 42;
+        let key_value = kv!(Dbg(foo));
+
+        assert_eq!(key_value.0, "foo");
+        assert_eq!(format!("{}", key_value.1), "42");
+        assert_eq!(format!("{key_value}"), "foo: 42");
+    }
+
+    #[test]
+    fn kv_macro_wrapper_call() {
+        struct Timeout(u64);
+
+        let foo = 42u64;
+        let key_value = kv!(Timeout(foo));
+
+        assert_eq!(key_value.0, "foo");
+        assert_eq!(key_value.1.0, 42);
+    }
+
+    #[test]
+    fn kv_macro_associated_fn_wrapper() {
+        struct Timeout(u64);
+        impl Timeout {
+            fn new(value: u64) -> Self {
+                Self(value)
+            }
+        }
+
+        let foo = 42u64;
+        let key_value = kv!(Timeout::new(foo));
+
+        assert_eq!(key_value.0, "foo");
+        assert_eq!(key_value.1.0, 42);
+
+        // crate-provided associated-function wrapper
+        let key_value = kv!(Type::of_val(&foo));
+        assert_eq!(key_value.0, "foo");
+        assert_eq!(format!("{key_value}"), "foo: <u64>");
     }
 
     #[test]
