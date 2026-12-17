@@ -11,14 +11,13 @@ repository = "https://github.com/mkatychev/rootcause-types"
 
 [workspace.dependencies]
 derive_more = { version = "2", features = ["display", "deref"], default-features = false }
-tracing = "0.1"
 proc-macro2 = "1.0.107"
 quote = "1.0.47"
 syn = "3.0.9"
 rootcause-types-derive = { path = "./rootcause-types-derive", version = "=0.1.0" }
 rootcause = "0.13.0"
-rootcause-backtrace = { version = "0.13.0" }
-rootcause-tracing = { version = "0.13.0" }
+rootcause-backtrace = { version = "0.13" }
+rootcause-tracing = { version = "0.13" }
 
 [workspace.lints.clippy]
 create_dir = "warn"

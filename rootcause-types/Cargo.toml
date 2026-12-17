@@ -1,6 +1,6 @@
 [package]
 name = "rootcause-types"
-version = "0.13.0"
+version = "0.13.1"
 edition.workspace = true
 description.workspace = true
 license.workspace = true
@@ -9,16 +9,14 @@ repository.workspace = true
 
 [features]
 default = ["std"]
-std = ["tracing?/std"]
+std = []
 backtrace = ["std", "dep:rootcause-backtrace"]
-tracing = ["dep:tracing"]
-spantrace = ["std", "tracing", "dep:rootcause-tracing"]
+spantrace = ["std", "dep:rootcause-tracing"]
 
 [dependencies]
 rootcause = { workspace = true }
 rootcause-backtrace = { workspace = true, optional = true }
 rootcause-tracing = { workspace = true, optional = true }
-tracing = { workspace = true, optional = true, features = ["attributes"] }
 rootcause-types-derive.workspace = true
 derive_more.workspace = true
 

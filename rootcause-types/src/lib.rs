@@ -91,8 +91,6 @@ use core::fmt;
 use std::fmt;
 #[cfg(feature = "std")]
 use std::path::Path;
-#[cfg(feature = "tracing")]
-use tracing::{Level, debug, error, info, trace, warn};
 
 /// Derive macro for implementing [`ThinContext`] trait on zero-sized error types.
 pub use rootcause_types_derive::ThinContext;
